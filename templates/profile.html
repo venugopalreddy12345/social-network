@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>{{ user.nickname }}'s Profile</h2>
+{% if user != current_user %}
+
+{% if user != current_user %}
+
+<button onclick="followUser({{ user.id }})"
+        id="follow-btn-{{ user.id }}"
+        type="button">
+    {% if current_user.followed.filter_by(id=user.id).first() %}
+        Unfollow
+    {% else %}
+        Follow
+    {% endif %}
+</button>
+
+<p id="followers-count-{{ user.id }}">
+    Followers: {{ user.followers.count() }}
+</p>
+
+{% endif %}
+
+{% endif %}
+
+{% if current_user.id == user.id %}
+<a href="{{ url_for('edit_profile') }}">Edit Profile</a>
+{% endif %}
+
+{% if user.profile_image %}
+<img src="{{ url_for('static', filename='uploads/' + user.profile_image) }}"
+     width="120">
+{% endif %}
+
+<p><b>Bio:</b> {{ user.bio if user.bio else "No bio yet" }}</p>
+<p>Followers: {{ user.followers.count() }}</p>
+<p>Following: {{ user.followed.count() }}</p>
+
+
+<hr>
+
+<h3>Posts</h3>
+
+{% for post in posts %}
+
+<div>
+    <p>{{ post.content }}</p>
+
+    {% if post.image %}
+    <img src="{{ url_for('static', filename='uploads/' + post.image) }}"
+         width="200">
+    {% endif %}
+
+    <hr>
+</div>
+
+{% endfor %}
+<script>
+function followUser(userId) {
+
+    fetch(`/follow/${userId}`, {
+        method: "POST"
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        const btn = document.getElementById(`follow-btn-${userId}`);
+        const count = document.getElementById(`followers-count-${userId}`);
+
+        btn.innerText = data.following ? "Unfollow" : "Follow";
+        count.innerText = "Followers: " + data.followers_count;
+
+    });
+}
+</script>
+
+{% endblock %}

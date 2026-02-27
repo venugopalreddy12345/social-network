@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Edit Profile</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+
+    <p>
+        {{ form.nickname.label }}<br>
+        {{ form.nickname() }}
+    </p>
+
+    <p>
+        {{ form.bio.label }}<br>
+        {{ form.bio(rows=4) }}
+    </p>
+
+    <p>
+        {{ form.profile_image.label }}<br>
+        {{ form.profile_image() }}
+    </p>
+
+    <p>
+        {{ form.submit() }}
+    </p>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Friends Social App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+        <a href="{{ url_for('notifications') }}">
+    Notifications (<span id="notif-count">
+        {{ current_user.notifications | selectattr("is_read", "equalto", False) | list | length }}
+    </span>)
+</a>
+        <a href="{{ url_for('search') }}">Search</a>
+
+    {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+</nav>
+
+<hr>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for msg in messages %}
+            <p>{{ msg }}</p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+<script>
+function updateNotificationCount() {
+    fetch("/unread_count")
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("notif-count").innerText = data.count;
+    });
+}
+
+// Poll every 5 seconds
+setInterval(updateNotificationCount, 5000);
+</script>
+</body>
+</html>

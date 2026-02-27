@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Register</h2>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    {{ form.email.label }}<br>
+    {{ form.email() }}<br><br>
+
+    {{ form.nickname.label }}<br>
+    {{ form.nickname() }}<br><br>
+
+    {{ form.password.label }}<br>
+    {{ form.password() }}<br><br>
+    
+
+    {% for error in form.password.errors %}
+    <p style="color:red;">{{ error }}</p>
+    {% endfor %}
+
+<br><br>
+
+
+    {{ form.submit() }}
+</form>
+
+{% endblock %}

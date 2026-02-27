@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Home Feed</h2>
+
+<a href="{{ url_for('create_post') }}">Create Post</a>
+
+<hr>
+<div>
+    <a href="{{ url_for('home', sort='newest') }}">Newest</a> |
+    <a href="{{ url_for('home', sort='oldest') }}">Oldest</a> |
+    <a href="{{ url_for('home', sort='liked') }}">Most Liked</a>
+</div>
+
+<hr>
+
+{% for post in posts %}
+
+<div class="post-card">
+
+    <h3>
+    <a href="{{ url_for('profile', user_id=post.author.id) }}">
+    {{ post.author.nickname }}
+    </a>
+    </h3>
+
+
+    
+    <p>{{ post.content }}</p>
+
+    {% if post.image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.image) }}" width="200">
+    {% endif %}
+    {% if post.author == current_user or current_user.id == 1 %}
+
+    <a href="{{ url_for('edit_post', post_id=post.id) }}">
+    Edit Post
+    </a>
+
+    <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}">
+    <button type="submit">Delete Post</button>
+    </form>
+
+    {% endif %}
+
+
+    <!-- DELETE POST -->
+    
+
+<button onclick="likePost({{ post.id }})"
+        id="like-btn-{{ post.id }}"
+        type="button">
+    {% if post in current_user.liked_posts %}
+        Unlike
+    {% else %}
+        Like
+    {% endif %}
+</button>
+
+<p id="like-count-{{ post.id }}">
+    Likes: {{ post.liked_by.count() }}
+</p>
+
+
+
+    <h4>Comments:</h4>
+
+{% for comment in post.comments %}
+
+<p>
+    <b>{{ comment.user.nickname }}:</b> {{ comment.text }}
+
+    {% if comment.user == current_user or current_user.id == 1 %}
+
+    <a href="{{ url_for('edit_comment', comment_id=comment.id) }}">
+        Edit
+    </a>
+
+    <form method="POST"
+          action="{{ url_for('delete_comment', comment_id=comment.id) }}">
+        <button type="submit">Delete</button>
+    </form>
+
+    {% endif %}
+</p>
+
+{% endfor %}
+
+
+    <!-- COMMENT FORM -->
+    <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+        {{ form.hidden_tag() }}
+        {{ form.text() }}
+        {{ form.submit() }}
+    </form>
+
+    <hr>
+
+</div>
+
+{% endfor %}
+<script>
+function likePost(postId) {
+
+    fetch(`/like_post/${postId}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        const btn = document.getElementById(`like-btn-${postId}`);
+        const count = document.getElementById(`like-count-${postId}`);
+
+        btn.innerText = data.liked ? "Unlike" : "Like";
+        count.innerText = "Likes: " + data.count;
+
+    });
+}
+</script>
+<div style="margin-top:20px;">
+
+    {% if pagination.has_prev %}
+        <a href="{{ url_for('home', page=pagination.prev_num, sort=sort) }}">
+            Previous
+        </a>
+    {% endif %}
+
+    {% if pagination.has_next %}
+        <a href="{{ url_for('home', page=pagination.next_num, sort=sort) }}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}
